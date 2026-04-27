@@ -4,10 +4,13 @@ import Header from '../home/components/Header';
 import Footer from '../home/components/Footer';
 import WhatsAppButton from '../home/components/WhatsAppButton';
 import { products } from '../../mocks/products';
+import { useCart } from '../../contexts/CartContext';
 
 export default function ProductPage() {
+
   const { id } = useParams<{ id: string }>();
   const product = products.find(p => p.id === Number(id));
+  const { addToCart } = useCart();
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedColor, setSelectedColor] = useState(0);
@@ -38,6 +41,11 @@ export default function ProductPage() {
       alert('Por favor, selecione um tamanho');
       return;
     }
+
+    for (let i = 0; i < quantity; i++) {
+      addToCart(product, selectedSize, product.colors[selectedColor].label);
+    }
+
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 2000);
   };
@@ -74,16 +82,15 @@ export default function ProductPage() {
           {/* Image Gallery */}
           <div className="space-y-4">
             {/* Main Image */}
-            <div 
+            <div
               className="relative w-full h-[500px] md:h-[600px] bg-white rounded-lg overflow-hidden cursor-zoom-in"
               onClick={() => setIsZoomed(!isZoomed)}
             >
               <img
                 src={product.images[selectedImage]}
                 alt={product.name}
-                className={`w-full h-full object-cover object-top transition-transform duration-300 ${
-                  isZoomed ? 'scale-150' : 'scale-100'
-                }`}
+                className={`w-full h-full object-cover object-top transition-transform duration-300 ${isZoomed ? 'scale-150' : 'scale-100'
+                  }`}
               />
               {isZoomed && (
                 <div className="absolute top-4 right-4 bg-white/90 px-3 py-1 rounded-full text-sm text-[#4A3728]">
@@ -98,11 +105,10 @@ export default function ProductPage() {
                 <button
                   key={index}
                   onClick={() => setSelectedImage(index)}
-                  className={`w-full h-24 md:h-32 bg-white rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${
-                    selectedImage === index
+                  className={`w-full h-24 md:h-32 bg-white rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${selectedImage === index
                       ? 'border-[#D4A017] shadow-md'
                       : 'border-transparent hover:border-[#D4A017]/50'
-                  }`}
+                    }`}
                 >
                   <img
                     src={img}
@@ -141,11 +147,10 @@ export default function ProductPage() {
                   <button
                     key={index}
                     onClick={() => setSelectedColor(index)}
-                    className={`w-10 h-10 rounded-full border-2 transition-all cursor-pointer ${
-                      selectedColor === index
+                    className={`w-10 h-10 rounded-full border-2 transition-all cursor-pointer ${selectedColor === index
                         ? 'border-[#D4A017] shadow-lg scale-110'
                         : 'border-[#4A3728]/20 hover:border-[#D4A017]/50'
-                    }`}
+                      }`}
                     style={{ backgroundColor: color.hex }}
                     title={color.label}
                   />
@@ -163,11 +168,10 @@ export default function ProductPage() {
                   <button
                     key={size}
                     onClick={() => setSelectedSize(size)}
-                    className={`w-14 h-14 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                      selectedSize === size
+                    className={`w-14 h-14 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${selectedSize === size
                         ? 'bg-[#D4A017] text-white shadow-lg'
                         : 'bg-white text-[#4A3728] border border-[#4A3728]/20 hover:border-[#D4A017]'
-                    }`}
+                      }`}
                   >
                     {size}
                   </button>

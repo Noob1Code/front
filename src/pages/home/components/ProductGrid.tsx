@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { products } from '../../../mocks/products';
+import { useCart } from '../../../contexts/CartContext'; // Importação do contexto
 
 interface ProductGridProps {
   selectedCategory: string;
@@ -15,16 +16,22 @@ export default function ProductGrid({
   selectedSize,
   sortBy,
 }: ProductGridProps) {
-  const [addedToCart, setAddedToCart] = useState<number[]>([]);
+  const { addToCart } = useCart(); // Usando a função global de adicionar
+  const [animatingItems, setAnimatingItems] = useState<number[]>([]);
 
-  const handleAddToCart = (productId: number) => {
-    setAddedToCart([...addedToCart, productId]);
+  const handleAddToCart = (product: any) => {
+    // Adiciona ao carrinho global
+    // Usamos 'M' como padrão caso não tenha tamanho selecionado no grid
+    addToCart(product, 'M', product.color); 
+    
+    // Feedback visual temporário no botão
+    setAnimatingItems([...animatingItems, product.id]);
     setTimeout(() => {
-      setAddedToCart(addedToCart.filter((id) => id !== productId));
+      setAnimatingItems(prev => prev.filter((id) => id !== product.id));
     }, 2000);
   };
 
-  // Filter products
+  // Lógica de filtro e ordenação (mantida do seu código original)
   let filteredProducts = products.filter((product) => {
     const categoryMatch =
       selectedCategory === 'all' || selectedCategory === 'todos' || product.category === selectedCategory;
@@ -35,7 +42,6 @@ export default function ProductGrid({
     return categoryMatch && colorMatch && sizeMatch;
   });
 
-  // Sort products
   if (sortBy === 'price-low') {
     filteredProducts.sort((a, b) => a.price - b.price);
   } else if (sortBy === 'price-high') {
@@ -49,7 +55,6 @@ export default function ProductGrid({
           <div
             key={product.id}
             className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow"
-            data-product-shop
           >
             <Link to={`/product/${product.id}`}>
               <div className="relative aspect-[3/4] w-full h-full overflow-hidden">
@@ -62,7 +67,7 @@ export default function ProductGrid({
             </Link>
             <div className="p-3 md:p-4">
               <Link to={`/product/${product.id}`}>
-                <h3 className="text-sm md:text-base font-semibold text-[#4A3728] mb-1 line-clamp-2 hover:text-[#D4A017] transition-colors cursor-pointer">
+                <h3 className="text-sm md:text-base font-semibold text-[#4A3728] mb-1 line-clamp-2 hover:text-[#D4A017] transition-colors">
                   {product.name}
                 </h3>
               </Link>
@@ -70,38 +75,18 @@ export default function ProductGrid({
                 R$ {product.price.toFixed(2)}
               </p>
               
-              {/* Size Buttons */}
-              <div className="flex items-center gap-1 mb-3">
-                {product.sizes.map((size) => (
-                  <button
-                    key={size}
-                    className="w-8 h-8 flex items-center justify-center text-xs font-semibold border border-[#D4A017]/30 text-[#4A3728] rounded hover:bg-[#D4A017]/10 transition-colors cursor-pointer"
-                  >
-                    {size}
-                  </button>
-                ))}
-              </div>
-
-              {/* Add to Cart Button */}
               <button
-                onClick={() => handleAddToCart(product.id)}
-                className={`w-full py-2 rounded-lg font-semibold text-sm transition-all cursor-pointer whitespace-nowrap ${
-                  addedToCart.includes(product.id)
+                onClick={() => handleAddToCart(product)}
+                className={`w-full py-2 rounded-lg font-semibold text-sm transition-all cursor-pointer ${
+                  animatingItems.includes(product.id)
                     ? 'bg-green-500 text-white'
                     : 'bg-[#D4A017] hover:bg-[#B8900F] text-white'
                 }`}
               >
-                {addedToCart.includes(product.id) ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <i className="ri-check-line"></i>
-                    Adicionado
-                  </span>
-                ) : (
-                  <span className="flex items-center justify-center gap-2">
-                    <i className="ri-shopping-cart-line"></i>
-                    Adicionar
-                  </span>
-                )}
+                <span className="flex items-center justify-center gap-2">
+                  <i className={animatingItems.includes(product.id) ? "ri-check-line" : "ri-shopping-cart-line"}></i>
+                  {animatingItems.includes(product.id) ? 'Adicionado' : 'Adicionar'}
+                </span>
               </button>
             </div>
           </div>
